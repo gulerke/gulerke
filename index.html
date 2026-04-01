@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Колледж Фриланс - Негізгі бет</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ✅ ПРОФИЛЬ TAB-Ы ҮШІН ҚОСЫМША CSS */
+        .profile-dashboard-container {
+            padding: 40px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .dashboard {
+            display: flex;
+            min-height: 80vh;
+            background: #f8f9fa;
+        }
+        .dashboard-sidebar {
+            width: 280px;
+            background: white;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+            padding: 30px 0;
+            border-radius: 20px 0 0 20px;
+        }
+        .dashboard-main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+        .db-header {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .db-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: white;
+            padding: 32px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .db-activity {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Авторизация модальное окно -->
+    <div id="authModal" class="modal-overlay">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h2>Колледж Фриланс</h2>
+                <button id="closeAuth" class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <!-- Табы авторизации -->
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="login">Кіру</button>
+                <button class="tab-btn" data-tab="register">Тіркелу</button>
+            </div>
+
+            <!-- Форма входа -->
+            <form id="loginForm" class="auth-form active">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" placeholder="Пайдаланушы аты" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" placeholder="Құпиясөз" required>
+                </div>
+                <button type="submit" class="auth-btn">Кіру</button>
+            </form>
+
+            <!-- Форма регистрации -->
+            <form id="registerForm" class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" placeholder="Пайдаланушы аты" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" placeholder="Email" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" placeholder="Құпиясөз" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-graduation-cap"></i>
+                    <input type="text" placeholder="Топ/Курстар" required>
+                </div>
+                <button type="submit" class="auth-btn">Тіркелу</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="main-content" id="mainContent">
+        <!-- Шапка -->
+        <header class="header">
+            <div class="container">
+                <div class="logo">
+                    <i class="fas fa-briefcase"></i>
+                    <span>Колледж Фриланс</span>
+                </div>
+                <nav class="nav">
+                    <button class="nav-btn active" data-tab="freelance">Фриланс тапсырмалары</button>
+                    <button class="nav-btn" data-tab="add-task">Жаңа тапсырма</button>
+                    <!-- ✅ ПРОФИЛЬ ТҮЙМЕСІНЕ data-tab қосылды -->
+                    <button class="nav-btn" id="profileBtn" data-tab="profile">
+                        <i class="fas fa-user-circle"></i>
+                        Профиль
+                    </button>
+                    <button id="logoutBtn" class="nav-btn logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Шығу
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Вкладка фриланс заданий -->
+        <section id="freelanceTab" class="tab-content active">
+            <div class="container">
+                <!-- Поиск и фильтры -->
+                <div class="search-filters">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Тапсырманы іздеу...">
+                    </div>
+                    <select id="categoryFilter">
+                        <option value="">Барлық санаттар</option>
+                        <option value="web">Веб даму</option>
+                        <option value="design">Дизайн</option>
+                        <option value="mobile">Мобильді қосымшалар</option>
+                        <option value="content">Мазмұн жасау</option>
+                        <option value="other">Басқа</option>
+                    </select>
+                    <select id="sortFilter">
+                        <option value="new">Жаңа</option>
+                        <option value="price-low">Бағасы төмен</option>
+                        <option value="price-high">Бағасы жоғары</option>
+                    </select>
+                </div>
+
+                <!-- Сетка заданий -->
+                <div class="tasks-grid" id="tasksGrid">
+                    <!-- Карточки заданий добавляются JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Вкладка "Жаңа тапсырма" -->
+        <section id="addTaskTab" class="tab-content">
+            <div class="add-task-wrapper">
+                <div class="add-task-form">
+                    <h2><i class="fas fa-plus-circle"></i> Жаңа фриланс тапсырмасын қосу</h2>
+                    
+                    <form id="addTaskForm">
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>Тақырып</label>
+                                <input type="text" id="taskTitle" placeholder="Тапсырманың атауы" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Санат</label>
+                                <select id="taskCategory" required>
+                                    <option value="">Санат таңдаңыз</option>
+                                    <option value="web">Веб даму</option>
+                                    <option value="design">Дизайн</option>
+                                    <option value="mobile">Мобильді қосымшалар</option>
+                                    <option value="content">Мазмұн жасау</option>
+                                    <option value="other">Басқа</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Сипаттама</label>
+                            <textarea id="taskDescription" placeholder="Тапсырманы толық сипаттаңыз..." required></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label>Баға (тг)</label>
+                                <input type="number" id="taskPrice" placeholder="1000" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Мерзім (күн)</label>
+                                <input type="number" id="taskDeadline" placeholder="7" required>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Сурет қосу</label>
+                            <input type="file" id="taskImage" accept="image/*">
+                            <div class="image-preview" id="imagePreview">
+                                <i class="fas fa-image" style="font-size: 48px; color: #d1d5db;"></i>
+                                <div style="margin-top: 12px; color: #6b7280;">Суретті таңдаңыз</div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-paper-plane"></i>
+                            Тапсырманы жариялау
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ✅ ЖЕКЕ КАБИНЕТ (ПРОФИЛЬ) - ДӘЛ ОСЫ ЖЕРГЕ ҚОЙЫЛДЫ -->
+        <section id="profileTab" class="tab-content">
+            <div class="profile-dashboard-container">
+                <div class="dashboard">
+                    <!-- Sidebar -->
+                    <nav class="dashboard-sidebar">
+                        <div style="padding: 0 30px 40px; border-bottom: 1px solid #eee; margin-bottom: 30px;">
+                            <h2 style="color: #2a5298; font-size: 24px; font-weight: 800;">
+                                <i class="fas fa-rocket" style="margin-right: 12px;"></i>Менің кабинет
+                            </h2>
+                        </div>
+                        <ul style="list-style: none; padding: 0 20px;">
+                            <li style="margin-bottom: 12px;">
+                                <a href="#" style="display: block; padding: 16px 20px; color: #2a5298; background: #f0f4ff; text-decoration: none; border-radius: 12px; font-weight: 500; transition: all 0.3s ease;">
+                                    <i class="fas fa-home" style="margin-right: 12px;"></i>Басты бет
+                                </a>
+                            </li>
+                            <li style="margin-bottom: 12px;">
+                                <a href="#" style="display: block; padding: 16px 20px; color: #555; text-decoration: none; border-radius: 12px; font-weight: 500; transition: all 0.3s ease;">
+                                    <i class="fas fa-user-edit" style="margin-right: 12px;"></i>Профиль параметрлері
+                                </a>
+                            </li>
+                            <li style="margin-bottom: 12px;">
+                                <a href="#" style="display: block; padding: 16px 20px; color: #555; text-decoration: none; border-radius: 12px; font-weight: 500; transition: all 0.3s ease;">
+                                    <i class="fas fa-shopping-cart" style="margin-right: 12px;"></i>Менің тапсырыстарым
+                                </a>
+                            </li>
+                            <li style="margin-bottom: 12px;">
+                                <a href="#" style="display: block; padding: 16px 20px; color: #555; text-decoration: none; border-radius: 12px; font-weight: 500; transition: all 0.3s ease;">
+                                    <i class="fas fa-wallet" style="margin-right: 12px;"></i>Төлемдер тарихы
+                                </a>
+                            </li>
+                            <li style="margin-bottom: 12px;">
+                                <a href="#" style="display: block; padding: 16px 20px; color: #555; text-decoration: none; border-radius: 12px; font-weight: 500; transition: all 0.3s ease;">
+                                    <i class="fas fa-star" style="margin-right: 12px;"></i>Рейтинг және пікірлер
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+
+                    <!-- Main Content -->
+                    <div class="dashboard-main">
+                        <!-- Header -->
+                        <div class="db-header">
+                            <div>
+                                <h1 style="color: #2a5298; font-size: 32px; margin-bottom: 8px; font-weight: 700;">Сәлем, қолданушы!</h1>
+                                <p style="color: #666; font-size: 16px; margin: 0;">Сіздің жеке кабинетіңізге қош келдіңіз</p>
+                            </div>
+                            <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 24px; cursor: pointer; transition: transform 0.3s ease;" title="Профильді өзгерту">
+                                АҚ
+                            </div>
+                        </div>
+
+                        <!-- Statistics Cards -->
+                        <div class="db-stats">
+                            <div class="stat-card">
+                                <div style="font-size: 40px; font-weight: 800; color: #28a745; margin-bottom: 12px;">12</div>
+                                <div style="color: #666; font-size: 16px; font-weight: 500;">Белсенді тапсырыстар</div>
+                            </div>
+                            <div class="stat-card">
+                                <div style="font-size: 40px; font-weight: 800; color: #007bff; margin-bottom: 12px;">+1,250 ₸</div>
+                                <div style="color: #666; font-size: 16px; font-weight: 500;">Бонус баллдар</div>
+                            </div>
+                            <div class="stat-card">
+                                <div style="font-size: 40px; font-weight: 800; color: #ffc107; margin-bottom: 12px;">95%</div>
+                                <div style="color: #666; font-size: 16px; font-weight: 500;">Рейтинг</div>
+                            </div>
+                            <div class="stat-card">
+                                <div style="font-size: 40px; font-weight: 800; color: #17a2b8; margin-bottom: 12px;">24</div>
+                                <div style="color: #666; font-size: 16px; font-weight: 500;">Аяқталған жұмыстар</div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity -->
+                        <div class="db-activity">
+                            <div style="padding: 30px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-bottom: 1px solid #dee2e6;">
+                                <h3 style="font-size: 24px; color: #333; margin: 0; display: flex; align-items: center; gap: 12px;">
+                                    <i class="fas fa-history"></i>Соңғы әрекеттер
+                                </h3>
+                            </div>
+                            <div style="padding: 30px;">
+                                <div style="display: flex; align-items: center; padding: 20px; background: #f8f9fa; border-radius: 16px; margin-bottom: 16px; transition: all 0.3s ease;">
+                                    <div style="width: 56px; height: 56px; background: #28a745; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-right: 24px; color: white; font-size: 20px;">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <h4 style="color: #333; margin: 0 0 8px 0; font-size: 18px;">Тапсырыс #124 орындалды</h4>
+                                        <p style="color: #666; font-size: 14px; margin: 0;">15 минут бұрын • 2,500 ₸ төленді</p>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; padding: 20px; background: #f8f9fa; border-radius: 16px; margin-bottom: 16px; transition: all 0.3s ease;">
+                                    <div style="width: 56px; height: 56px; background: #007bff; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-right: 24px; color: white; font-size: 20px;">
+                                        <i class="fas fa-shopping-bag"></i>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <h4 style="color: #333; margin: 0 0 8px 0; font-size: 18px;">Жаңа тапсырыс #125 алынды</h4>
+                                        <p style="color: #666; font-size: 14px; margin: 0;">2 сағат бұрын • Веб даму</p>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; padding: 20px; background: #f8f9fa; border-radius: 16px; transition: all 0.3s ease;">
+                                    <div style="width: 56px; height: 56px; background: #ffc107; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-right: 24px; color: #333; font-size: 20px;">
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <h4 style="color: #333; margin: 0 0 8px 0; font-size: 18px;">50 бонус балл қосылды</h4>
+                                        <p style="color: #666; font-size: 14px; margin: 0;">Бүгін • Сатып алу үшін алғыс</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Модальное окно подробностей задания -->
+    <div id="taskModal" class="modal-overlay">
+        <div class="task-detail-container">
+            <button id="closeTaskModal" class="close-btn"><i class="fas fa-times"></i></button>
+            <div class="task-detail-content" id="taskDetailContent">
+                <!-- Содержимое добавляется JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // ✅ ПРОФИЛЬ TAB ЛОГИКАСЫ (сіздің script.js-қа қосыңыз)
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tab = this.dataset.tab;
+                    
+                    // Барлық tab-тарды жабу
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.querySelectorAll('.nav-btn').forEach(b => {
+                        b.classList.remove('active');
+                    });
+                    
+                    // Tab-ты ашу
+                    if (tab === 'freelance') {
+                        document.getElementById('freelanceTab').classList.add('active');
+                    } else if (tab === 'add-task') {
+                        document.getElementById('addTaskTab').classList.add('active');
+                    } else if (tab === 'profile') {
+                        document.getElementById('profileTab').classList.add('active');
+                    }
+                    
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
+
